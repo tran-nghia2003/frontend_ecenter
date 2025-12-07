@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Typography, Table, Space, Tag, Button, Spin, Alert, Drawer, Descriptions, Divider, Modal, message, Row, Col, Statistic, Form, Input } from 'antd';
 import { ArrowLeftOutlined, HistoryOutlined, EyeOutlined } from '@ant-design/icons';
-import { progressApi, coursesApi } from '../../services/api';
+import { progressApi, lessonsApi } from '../../services/api';
 import { useAuth, usePermissions } from '../../stores/authStore';
 import { formatVietnamTimestamp } from '../../utils/timestamp.util';
 
@@ -906,8 +906,7 @@ const ProgressDetailPage: React.FC = () => {
           onFinish={async (values) => {
             if (!gradingItem) return;
             try {
-              await (progressApi as any); // keep types happy if needed
-              await (require('../../services/api') as any).lessonsApi.gradeWritingSubmission(
+              await lessonsApi.gradeWritingSubmission(
                 gradingItem.submission_id,
                 {
                   grade: Number(values.grade || 0),

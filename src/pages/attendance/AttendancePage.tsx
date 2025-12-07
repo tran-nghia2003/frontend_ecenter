@@ -8,7 +8,6 @@ import {
   Result,
   Row,
   Select,
-  Space,
   Table,
   Tag,
   Typography,
@@ -18,13 +17,9 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarOutlined, ReloadOutlined } from '@ant-design/icons';
 import { classGroupsApi, coursesApi } from '../../services/api';
 import { useAuth, usePermissions } from '../../stores/authStore';
-import { formatVietnamDateOnly, formatVietnamTimestamp, formatVietnamTimeOnly } from '../../utils/timestamp.util';
+import { formatVietnamDateOnly } from '../../utils/timestamp.util';
 
 const { Title, Text } = Typography;
-const CLASS_TYPE_LABEL: Record<string, string> = {
-  online: 'Online',
-  offline: 'Offline',
-};
 
 const CLASS_STATUS_COLOR: Record<string, string> = {
   planning: 'default',

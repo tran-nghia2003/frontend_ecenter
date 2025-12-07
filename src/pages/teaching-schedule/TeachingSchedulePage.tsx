@@ -61,9 +61,10 @@ const TeachingSchedulePage: React.FC = () => {
 
   const { data: scheduleData, isLoading, error } = useQuery<TeachingScheduleResponse>({
     queryKey: ['teaching-schedule', currentWeekStart],
-    queryFn: () => {
+    queryFn: async () => {
       console.log('🔍 [Frontend] Fetching teaching schedule for week:', currentWeekStart);
-      return classesApi.getTeachingSchedule(currentWeekStart);
+      const result = await classesApi.getTeachingSchedule(currentWeekStart);
+      return result as TeachingScheduleResponse;
     },
     retry: false,
   });
@@ -92,13 +93,14 @@ const TeachingSchedulePage: React.FC = () => {
   // Log schedule data when it changes
   React.useEffect(() => {
     if (scheduleData) {
+      const data = scheduleData as TeachingScheduleResponse;
       console.log('📊 [Frontend] Schedule data received:', {
-        weekStart: scheduleData.weekStart,
-        weekEnd: scheduleData.weekEnd,
-        hasSchedule: scheduleData.hasSchedule,
-        nearestWeekWithSchedule: scheduleData.nearestWeekWithSchedule,
-        scheduleDays: Object.keys(scheduleData.schedule || {}).length,
-        schedule: scheduleData.schedule,
+        weekStart: data.weekStart,
+        weekEnd: data.weekEnd,
+        hasSchedule: data.hasSchedule,
+        nearestWeekWithSchedule: data.nearestWeekWithSchedule,
+        scheduleDays: Object.keys(data.schedule || {}).length,
+        schedule: data.schedule,
       });
     }
   }, [scheduleData]);
@@ -106,15 +108,17 @@ const TeachingSchedulePage: React.FC = () => {
   // Tự động chuyển đến tuần có lịch học nếu không có lịch trong tuần hiện tại
   const [hasAutoNavigated, setHasAutoNavigated] = React.useState(false);
   React.useEffect(() => {
+    if (!scheduleData) return;
+    const data = scheduleData as TeachingScheduleResponse;
     if (
-      scheduleData &&
-      !scheduleData.hasSchedule &&
-      scheduleData.nearestWeekWithSchedule &&
+      data &&
+      !data.hasSchedule &&
+      data.nearestWeekWithSchedule &&
       !hasAutoNavigated
     ) {
       // Chỉ tự động chuyển một lần khi load trang
-      if (scheduleData.nearestWeekWithSchedule !== currentWeekStart) {
-        setCurrentWeekStart(scheduleData.nearestWeekWithSchedule);
+      if (data.nearestWeekWithSchedule !== currentWeekStart) {
+        setCurrentWeekStart(data.nearestWeekWithSchedule);
         setHasAutoNavigated(true);
       }
     }
@@ -187,7 +191,8 @@ const TeachingSchedulePage: React.FC = () => {
     return colors[slot];
   };
 
-  const hasAnySchedule = scheduleData?.schedule && Object.values(scheduleData.schedule).some(
+  const data = scheduleData as TeachingScheduleResponse | undefined;
+  const hasAnySchedule = data?.schedule && Object.values(data.schedule).some(
     (day) => day.morning.length > 0 || day.afternoon.length > 0 || day.evening.length > 0
   );
 
@@ -203,8 +208,8 @@ const TeachingSchedulePage: React.FC = () => {
 
   if (!hasAnySchedule) {
     const goToNearestWeek = () => {
-      if (scheduleData?.nearestWeekWithSchedule) {
-        setCurrentWeekStart(scheduleData.nearestWeekWithSchedule);
+      if (data?.nearestWeekWithSchedule) {
+        setCurrentWeekStart(data.nearestWeekWithSchedule);
       }
     };
 
@@ -215,7 +220,7 @@ const TeachingSchedulePage: React.FC = () => {
             description={
               <div>
                 <div className="mb-4">Bạn chưa có lịch giảng dạy trong tuần này</div>
-                {scheduleData?.nearestWeekWithSchedule && (
+                {data?.nearestWeekWithSchedule && (
                   <Button type="primary" onClick={goToNearestWeek}>
                     Chuyển đến tuần có lịch học gần nhất
                   </Button>
@@ -303,7 +308,7 @@ const TeachingSchedulePage: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-7 gap-4">
                   {weekDays.map((dateStr) => {
-                    const daySchedule = scheduleData?.schedule[dateStr]?.[timeSlot] || [];
+                    const daySchedule = (data?.schedule[dateStr]?.[timeSlot] || []) as ClassItem[];
                     return (
                       <div
                         key={`${dateStr}-${timeSlot}`}
@@ -313,7 +318,7 @@ const TeachingSchedulePage: React.FC = () => {
                           <div className="text-gray-400 text-xs text-center py-4">Không có lịch</div>
                         ) : (
                           <div className="space-y-2">
-                            {daySchedule.map((classItem) => (
+                            {daySchedule.map((classItem: ClassItem) => (
                               <Tooltip
                                 key={classItem.class_id}
                                 title={
@@ -361,7 +366,6 @@ const TeachingSchedulePage: React.FC = () => {
                                     </div>
                                     <div className="flex items-center gap-1 mt-1">
                                       <Tag
-                                        size="small"
                                         color={classItem.status === 'live' ? 'green' : classItem.status === 'completed' ? 'default' : 'blue'}
                                       >
                                         {classItem.status === 'live' ? 'Đang diễn ra' : 

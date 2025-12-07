@@ -260,7 +260,8 @@ const ChatManagementPage: React.FC = () => {
     if (!selectedUserId || !messagesData) return;
 
     // Check xem có tin nhắn chưa đọc không
-    const hasUnreadMessages = messagesData.some(
+    const messagesArray = Array.isArray(messagesData) ? messagesData : [];
+    const hasUnreadMessages = messagesArray.some(
       (msg: ChatMessage) => msg.sender === "student" && !msg.read_by_teacher
     );
 
@@ -304,7 +305,7 @@ const ChatManagementPage: React.FC = () => {
       // The actual message will come via WebSocket message:new event
       return Promise.resolve();
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       // KHÔNG dùng optimistic update nữa
       // Chỉ đợi message:new từ server để tránh duplicate
       // Tin nhắn sẽ hiển thị ngay khi nhận message:new từ ChatDbListenerService
